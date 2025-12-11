@@ -1,0 +1,23 @@
+name: Backend CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: plasrubber
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.11
+      - run: pip install -r backend/requirements.txt
+      - run: pytest -q
+      - name: SonarQube Scan (placeholder)
+        run: echo "Run SonarQube scanner here"

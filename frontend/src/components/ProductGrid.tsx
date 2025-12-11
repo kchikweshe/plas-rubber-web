@@ -1,0 +1,96 @@
+'use client'
+import React, { useState, useEffect, useRef } from 'react'
+import ProductCard from './ProductCard'
+import { ProductGridSkeleton } from './LoadingSkeleton'
+
+export type Product = {
+  id: string
+  name: string
+  price: number
+  image: string
+}
+
+type ProductGridProps = {
+  products: Product[]
+  loading?: boolean
+  onLoadMore?: () => void
+  hasMore?: boolean
+  title?: string
+  emptyMessage?: string
+}
+
+export default function ProductGrid({
+  products,
+  loading = false,
+  onLoadMore,
+  hasMore = false,
+  title = 'Products',
+  emptyMessage = 'No products found'
+}: ProductGridProps) {
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const observerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!onLoadMore || !hasMore || loading) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !isLoadingMore) {
+          setIsLoadingMore(true)
+          onLoadMore()
+          setTimeout(() => setIsLoadingMore(false), 500)
+        }
+      },
+      { threshold: 0.1 }
+    )
+
+    if (observerRef.current) {
+      observer.observe(observerRef.current)
+    }
+
+    return () => observer.disconnect()
+  }, [onLoadMore, hasMore, loading, isLoadingMore])
+
+  if (loading && products.length === 0) {
+    return (
+      <div>
+        <h2 className="text-3xl font-bold text-primary mb-6">{title}</h2>
+        <ProductGridSkeleton count={6} />
+      </div>
+    )
+  }
+
+  if (products.length === 0) {
+    return (
+      <div>
+        <h2 className="text-3xl font-bold text-primary mb-6">{title}</h2>
+        <div className="text-center py-16 text-secondary text-lg">
+          {emptyMessage}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <h2 className="text-3xl font-bold text-primary mb-6">{title}</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {products.map((product) => (
+          <ProductCard
+            key={product.id}
+            id={product.id}
+            name={product.name}
+            price={product.price}
+            image={product.image}
+          />
+        ))}
+      </div>
+
+      {hasMore && (
+        <div ref={observerRef} className="mt-8">
+          {isLoadingMore && <ProductGridSkeleton count={3} />}
+        </div>
+      )}
+    </div>
+  )
+}
