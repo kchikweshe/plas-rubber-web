@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run dev:*)",
+      "Bash(psql:*)",
+      "Bash(pip install:*)",
+      "Bash(python manage.py makemigrations:*)",
+      "Bash(python manage.py migrate:*)",
+      "Bash(timeout 20 python:*)",
+      "Bash(python -c \"import environ; import os; env = environ.Env(); environ.Env.read_env(''.env''); print(''DB_HOST:'', env(''DB_HOST'', default=''db''))\")",
+      "Bash(python manage.py check:*)",
+      "Bash(python manage.py runserver:*)",
+      "Bash(curl:*)",
+      "Bash(python manage.py:*)",
+      "Bash(node test-api-integration.js:*)",
+      "Bash(find:*)",
+      "Bash(python manage.py makemigrations products --dry-run)",
+      "Bash(python manage.py showmigrations:*)",
+      "Bash(python manage.py shell:*)",
+      "Bash(move:*)",
+      "Bash(npm run build:*)",
+      "Bash(npx playwright test:*)"
+    ]
+  }
+}

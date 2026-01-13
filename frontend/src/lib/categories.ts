@@ -1,8 +1,36 @@
+/**
+ * Legacy category type - deprecated, use types from lib/api/services/categoryService.ts instead
+ * This file contains mock data and will be replaced with API calls
+ */
 export type Category = {
   id: string
   name: string
   slug: string
   description: string
+}
+
+export type MainCategory = {
+  id: number
+  name: string
+  slug: string
+  description?: string
+}
+
+export type SubCategory = {
+  id: number
+  name: string
+  slug: string
+  description?: string
+  main_category: MainCategory
+}
+
+export type CategoryFull = {
+  id: number
+  name: string
+  slug: string
+  description?: string
+  subcategory: SubCategory
+  full_path?: string
 }
 
 export const categories: Category[] = [

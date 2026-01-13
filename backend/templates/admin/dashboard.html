@@ -1,0 +1,171 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Overview of your store{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total Products -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600 font-medium">Total Products</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.total_products }}</p>
+                <p class="text-sm text-gray-500 mt-1">
+                    <span class="text-green-600">+{{ stats.new_products_this_month }}</span> this month
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Categories -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600 font-medium">Categories</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.total_categories }}</p>
+                <p class="text-sm text-gray-500 mt-1">Active categories</p>
+            </div>
+            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600 font-medium">Low Stock</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.low_stock_count }}</p>
+                <p class="text-sm text-red-600 mt-1">Needs attention</p>
+            </div>
+            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Out of Stock -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-600 font-medium">Out of Stock</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.out_of_stock_count }}</p>
+                <p class="text-sm text-gray-500 mt-1">Unavailable products</p>
+            </div>
+            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Products & Quick Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Recent Products -->
+    <div class="lg:col-span-2 bg-white rounded-lg shadow">
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-900">Recent Products</h3>
+                <a href="{% url 'cms:product_list' %}" class="text-sm text-plas-green-600 hover:text-plas-green-700 font-medium">View All →</a>
+            </div>
+        </div>
+        <div class="p-6">
+            <div class="space-y-4">
+                {% for product in recent_products %}
+                <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
+                    <div class="flex items-center space-x-4">
+                        <img src="{{ product.primary_image|default:'https://placehold.co/80x80/2DB55D/FFFFFF?text=No+Image' }}" alt="{{ product.name }}" class="w-16 h-16 object-cover rounded-lg">
+                        <div>
+                            <h4 class="font-medium text-gray-900">{{ product.name }}</h4>
+                            <p class="text-sm text-gray-500">SKU: {{ product.sku }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold text-gray-900">${{ product.price }}</p>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if product.stock_status == 'in_stock' %}bg-green-100 text-green-800
+                            {% elif product.stock_status == 'low_stock' %}bg-yellow-100 text-yellow-800
+                            {% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ product.get_stock_status_display }}
+                        </span>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-gray-500 py-8">No products yet</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Quick Actions</h3>
+        </div>
+        <div class="p-6">
+            <div class="space-y-3">
+                <a href="{% url 'cms:product_create' %}" class="block w-full px-4 py-3 bg-plas-green-500 text-white rounded-lg hover:bg-plas-green-600 text-center font-medium transition">
+                    <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                    Add New Product
+                </a>
+
+                <a href="{% url 'cms:category_create' %}" class="block w-full px-4 py-3 bg-white border-2 border-plas-green-500 text-plas-green-600 rounded-lg hover:bg-plas-green-50 text-center font-medium transition">
+                    <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                    Add Category
+                </a>
+
+                <a href="{% url 'cms:product_list' %}?stock_status=low_stock" class="block w-full px-4 py-3 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-center font-medium transition">
+                    <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                    </svg>
+                    View Low Stock
+                </a>
+
+                <a href="#" class="block w-full px-4 py-3 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-center font-medium transition">
+                    <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Generate Report
+                </a>
+            </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="p-6 border-t border-gray-200 bg-gray-50">
+            <h4 class="text-sm font-semibold text-gray-700 mb-3">System Info</h4>
+            <div class="space-y-2 text-sm text-gray-600">
+                <div class="flex justify-between">
+                    <span>Django Version:</span>
+                    <span class="font-medium">{{ django_version }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Database:</span>
+                    <span class="font-medium">PostgreSQL</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Last Backup:</span>
+                    <span class="font-medium text-green-600">2 hours ago</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

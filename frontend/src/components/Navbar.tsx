@@ -25,8 +25,8 @@ export default function Navbar({
   const pathname = usePathname()
 
   const baseClasses = variant === 'horizontal'
-    ? 'flex gap-6'
-    : 'flex flex-col space-y-4'
+    ? 'flex gap-8'
+    : 'flex flex-col space-y-2'
 
   return (
     <nav className={`${baseClasses} ${className}`}>
@@ -38,15 +38,18 @@ export default function Navbar({
             key={item.url}
             href={item.url}
             className={`
-              flex items-center gap-2 transition-colors duration-200 text-sm font-medium py-2
+              relative flex items-center gap-2 transition-all duration-200 text-sm font-semibold px-4 py-2 rounded-epic
               ${showActiveIndicator && isActive
-                ? 'text-primary'
-                : 'text-secondary hover:text-primary'
+                ? 'text-white bg-epic-blue-500'
+                : 'text-epic-gray-200 hover:text-white hover:bg-epic-gray-700'
               }
             `}
           >
             {item.icon && <span className="w-5 h-5">{item.icon}</span>}
             <span>{item.name}</span>
+            {showActiveIndicator && isActive && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-epic-blue-500"></span>
+            )}
           </Link>
         )
       })}

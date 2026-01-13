@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import Navbar, { NavItem } from './Navbar'
-import { categories } from '../lib/categories'
+import { categories } from '@/lib/categories'
 
 export default function Sidebar() {
   const mainNavItems: NavItem[] = [
