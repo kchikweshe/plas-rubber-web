@@ -3,7 +3,7 @@ import React from 'react'
 import { Inter, Playfair_Display } from 'next/font/google'
 import ClientLayout from '@/components/ClientLayout'
 import PageContainer from '@/components/PageContainer'
-import "../../../styles/globals.css"
+import "../../styles/globals.css"
 // Body font - Inter
 const inter = Inter({
   subsets: ['latin'],
@@ -21,7 +21,7 @@ const playfair = Playfair_Display({
 
 export const metadata = { title: 'PlasRubber - Industrial Plastics & Rubber', description: 'Premium plastics and rubber products for industrial and commercial applications' }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function HomeLayout({ children }: { children: React.ReactNode }) {
   const footer = (
     <footer className="bg-plas-dark dark:bg-plas-dark light:bg-gray-100 border-t border-plas-gray-800 dark:border-plas-gray-800 light:border-gray-200 shadow-dark">
       <div className="max-w-[1920px] mx-auto px-6 lg:px-12 py-12">

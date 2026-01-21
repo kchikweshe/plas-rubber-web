@@ -221,7 +221,7 @@ export default function Page() {
                   <div className="flex items-center gap-2">
                     {product.originalPrice && (
                       <span className="text-plas-gray-400 line-through text-sm">
-                        ${product.originalPrice.toFixed(2)}
+                        ${product.originalPrice}
                       </span>
                     )}
                     <span className="text-white font-bold text-lg">

@@ -80,22 +80,28 @@ export default function ProductGrid({
   return (
     <div>
       {title && <h2 className="text-3xl font-playfair font-bold text-gray-900 mb-8">{title}</h2>}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {products.map((product) => (
-          <ProductCard
-          
-            key={product.id}
-            id={product.id}
-            name={product.name}
-            price={product.price}
-            originalPrice={product.originalPrice}
-            image={product.image}
-            stockStatus={product.stockStatus}
-            isNew={product.isNew}
-            isOnSale={product.isOnSale}
-            isBestseller={product.isBestseller}
-          />
-        ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 ">
+        <div id='card-container' className='w-64 aspect-[4/3]'>
+
+            {products.map((product) => (
+              <ProductCard
+
+                key={product.id}
+                id={product.id}
+                name={product.name}
+                price={product.price}
+                originalPrice={product.originalPrice}
+                image={product.image}
+                stockStatus={product.stockStatus}
+                isNew={product.isNew}
+                isOnSale={product.isOnSale}
+                isBestseller={product.isBestseller}
+              />
+
+            ))}
+       
+        </div>
+
       </div>
 
       {hasMore && (

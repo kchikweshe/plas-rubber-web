@@ -96,13 +96,43 @@ def product_list(request):
 def product_create(request):
     """Create a new product"""
     if request.method == 'POST':
-        form = ProductForm(request.POST, request.FILES)
+        from django.utils.datastructures import MultiValueDict
+
+        # Debug: Check what's in request.FILES
+        print("DEBUG - request.FILES keys:", list(request.FILES.keys()))
+        print("DEBUG - request.POST keys:", list(request.POST.keys()))
+
+        # Create a mutable copy of request.FILES
+        files_dict = request.FILES.copy()
+
+        # Collect individual image files into a list for the 'images' field
+        image_files = []
+        for i in range(1, 5):  # image1 to image4
+            image_key = f'image{i}'
+            if image_key in files_dict:
+                image_files.append(files_dict[image_key])
+                print(f"DEBUG - Found {image_key}: {files_dict[image_key].name}")
+
+        print(f"DEBUG - Total image files collected: {len(image_files)}")
+
+        # Add the collected images to the 'images' field
+        if image_files:
+            files_dict.setlist('images', image_files)
+            print(f"DEBUG - Set 'images' field with {len(image_files)} files")
+            print(f"DEBUG - files_dict keys after setlist: {list(files_dict.keys())}")
+        else:
+            print("DEBUG - No image files found, 'images' field not set")
+
+        # IMPORTANT: Pass files_dict (not request.FILES) so form sees the 'images' field
+        form = ProductForm(request.POST, files_dict)
+
         if form.is_valid():
             product = form.save()
             messages.success(request, f'Product "{product.name}" created successfully!')
             return redirect('cms:product_list')
         else:
-            messages.error(request, 'Please correct the errors below.')
+            print("DEBUG - Form errors:", form.errors)
+            messages.error(request, f'Please correct the errors below. {form.errors}')
     else:
         form = ProductForm()
 
@@ -121,13 +151,29 @@ def product_edit(request, product_id):
     product = get_object_or_404(Product, pk=product_id)
 
     if request.method == 'POST':
-        form = ProductForm(request.POST, request.FILES, instance=product)
+        from django.utils.datastructures import MultiValueDict
+
+        # Create a mutable copy of request.FILES
+        files_dict = request.FILES.copy()
+
+        # Collect individual image files into a list for the 'images' field
+        image_files = []
+        for i in range(1, 5):  # image1 to image4
+            image_key = f'image{i}'
+            if image_key in files_dict:
+                image_files.append(files_dict[image_key])
+
+        # Add the collected images to the 'images' field
+        if image_files:
+            files_dict.setlist('images', image_files)
+
+        form = ProductForm(request.POST, files_dict, instance=product)
         if form.is_valid():
             product = form.save()
             messages.success(request, f'Product "{product.name}" updated successfully!')
             return redirect('cms:product_list')
         else:
-            messages.error(request, 'Please correct the errors below.')
+            messages.error(request, f'Please correct the errors below. {form.errors}')
     else:
         form = ProductForm(instance=product)
 
@@ -161,8 +207,6 @@ def category_list(request):
     """List all categories"""
     categories = Category.objects.select_related(
         'subcategory__main_category'
-    ).annotate(
-        product_count=Count('product')
     ).order_by('subcategory__main_category__name', 'subcategory__name', 'name')
 
     # Search

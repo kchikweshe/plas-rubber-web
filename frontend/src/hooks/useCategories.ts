@@ -85,8 +85,13 @@ export function useMainCategories(): UseMainCategoriesResult {
       setLoading(true)
       setError(null)
       const data = await categoryService.getMainCategories()
+      if(data.length > 0) {
+        console.log("Main Categories Fetched:", data.length)
+      }
       setMainCategories(data)
     } catch (err) {
+      console.log("Main Categories Fetch Error:", err)
+
       setError(err as ApiError)
       setMainCategories([])
     } finally {

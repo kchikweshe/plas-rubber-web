@@ -8,6 +8,11 @@ Following SOLID principles:
 from typing import Optional, List, Dict, Any
 from django.db import transaction
 from django.db.models import Q, Prefetch
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
+from PIL import Image
+import os
+import uuid
 from .models import (
     Product, Category, ProductImage, ProductVariant,
     ProductSpecification, ProductTag
@@ -222,9 +227,160 @@ class CategoryService:
         )
 
 
+class ProductImageUploadService:
+    """
+    Product image upload and validation service.
+    Single Responsibility: Handle file uploads with validation.
+    """
+
+    ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp']
+    MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
+    MIN_DIMENSION = 400
+    MAX_DIMENSION = 4000
+
+    @classmethod
+    def validate_image(cls, image_file: UploadedFile) -> Dict[str, Any]:
+        """
+        Validate image file.
+        Returns dict with 'valid' (bool) and 'errors' (list) keys.
+        """
+        errors = []
+
+        # Check file extension
+        file_ext = image_file.name.split('.')[-1].lower()
+        if file_ext not in cls.ALLOWED_EXTENSIONS:
+            errors.append(f"Invalid file type. Allowed: {', '.join(cls.ALLOWED_EXTENSIONS)}")
+
+        # Check file size
+        if image_file.size > cls.MAX_FILE_SIZE:
+            errors.append(f"File too large. Max size: {cls.MAX_FILE_SIZE / (1024*1024)}MB")
+
+        # Check image dimensions
+        try:
+            img = Image.open(image_file)
+            width, height = img.size
+
+            if width < cls.MIN_DIMENSION or height < cls.MIN_DIMENSION:
+                errors.append(f"Image too small. Minimum dimensions: {cls.MIN_DIMENSION}x{cls.MIN_DIMENSION}px")
+
+            if width > cls.MAX_DIMENSION or height > cls.MAX_DIMENSION:
+                errors.append(f"Image too large. Maximum dimensions: {cls.MAX_DIMENSION}x{cls.MAX_DIMENSION}px")
+
+            # Reset file pointer after reading
+            image_file.seek(0)
+        except Exception as e:
+            errors.append(f"Invalid image file: {str(e)}")
+
+        return {
+            'valid': len(errors) == 0,
+            'errors': errors
+        }
+
+    @classmethod
+    @transaction.atomic
+    def save_product_image(
+        cls,
+        product: Product,
+        image_file: UploadedFile,
+        is_primary: bool = False,
+        alt_text: str = ''
+    ) -> ProductImage:
+        """
+        Validate and save a single product image.
+        Raises ValidationError if validation fails.
+        """
+        # Validate image
+        validation = cls.validate_image(image_file)
+        if not validation['valid']:
+            raise ValidationError({'image': validation['errors']})
+
+        # Create ProductImage instance
+        product_image = ProductImage(
+            product=product,
+            image=image_file,
+            alt_text=alt_text or product.name,
+            is_primary=is_primary
+        )
+        product_image.save()
+
+        return product_image
+
+    @classmethod
+    @transaction.atomic
+    def save_multiple_images(
+        cls,
+        product: Product,
+        image_files: List[UploadedFile]
+    ) -> List[ProductImage]:
+        """
+        Validate and save multiple product images.
+        First image is set as primary if no primary exists.
+        Raises ValidationError if any validation fails.
+        """
+        # Validate all images first
+        all_errors = []
+        for idx, image_file in enumerate(image_files):
+            validation = cls.validate_image(image_file)
+            if not validation['valid']:
+                all_errors.append(f"Image {idx + 1}: {', '.join(validation['errors'])}")
+
+        if all_errors:
+            raise ValidationError({'images': all_errors})
+
+        # Check if product has a primary image
+        has_primary = product.images.filter(is_primary=True).exists()
+
+        # Save all images
+        images = []
+        for idx, image_file in enumerate(image_files):
+            is_primary = (idx == 0 and not has_primary)
+            product_image = ProductImage(
+                product=product,
+                image=image_file,
+                alt_text=product.name,
+                is_primary=is_primary,
+                display_order=product.images.count() + idx
+            )
+            product_image.save()
+            images.append(product_image)
+
+        return images
+
+    @staticmethod
+    @transaction.atomic
+    def delete_image(product_image_id: int) -> bool:
+        """
+        Delete a product image from database and filesystem.
+        If it was primary, set another image as primary.
+        Returns True if successful, False if image not found.
+        """
+        try:
+            product_image = ProductImage.objects.get(pk=product_image_id)
+            product = product_image.product
+            was_primary = product_image.is_primary
+
+            # Delete file from filesystem
+            if product_image.image and os.path.isfile(product_image.image.path):
+                os.remove(product_image.image.path)
+
+            # Delete database record
+            product_image.delete()
+
+            # If deleted image was primary, set another as primary
+            if was_primary:
+                first_image = product.images.first()
+                if first_image:
+                    first_image.is_primary = True
+                    first_image.save()
+
+            return True
+        except ProductImage.DoesNotExist:
+            return False
+
+
 class ProductImageService:
     """
-    Product image management.
+    Product image management (URL-based - legacy).
     Single Responsibility: Image operations only.
     """
 

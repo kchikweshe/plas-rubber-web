@@ -94,11 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body className={inter.className}>
-        <ClientLayout footer={footer}>
-          <PageContainer>
-            {children}
-          </PageContainer>
-        </ClientLayout>
+      {children}
       </body>
     </html>
   )

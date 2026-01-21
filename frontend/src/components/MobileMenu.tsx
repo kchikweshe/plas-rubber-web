@@ -75,6 +75,20 @@ export default function MobileMenu({ isOpen, onClose, categoryTree, categoriesLo
               </Link>
             </li>
 
+            {/* AI Search Link */}
+            <li>
+              <Link
+                href="/search"
+                onClick={onClose}
+                className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-gray-700 dark:text-plas-gray-200 light:text-gray-700 hover:text-plas-green-500 hover:bg-gray-100 dark:hover:bg-plas-gray-700 light:hover:bg-gray-100 rounded-brand transition-all"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                AI Search
+              </Link>
+            </li>
+
             {/* Shop by Category - Accordion */}
             <li>
               <div className="space-y-1">

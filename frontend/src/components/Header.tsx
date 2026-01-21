@@ -3,7 +3,6 @@ import React, { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useCategoryTree } from '@/hooks/useCategories'
-import TopBanner from './TopBanner'
 import MegaMenu from './MegaMenu'
 import MobileMenu from './MobileMenu'
 import SearchBar from './SearchBar'
@@ -31,9 +30,6 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50">
-      {/* Top Banner */}
-      <TopBanner />
-
       {/* Main Header Bar */}
       <div className="bg-white dark:bg-plas-dark light:bg-white border-b border-gray-200 dark:border-plas-gray-700 light:border-gray-200 shadow-sm">
         <div className="max-w-[1920px] mx-auto px-6 lg:px-12">
@@ -131,6 +127,19 @@ export default function Header() {
                 className="text-sm font-semibold text-gray-700 dark:text-plas-gray-200 light:text-gray-700 hover:text-gray-900 dark:hover:text-white light:hover:text-gray-900 transition-colors"
               >
                 New Arrivals
+              </Link>
+            </li>
+
+            {/* AI Search Link */}
+            <li>
+              <Link
+                href="/search"
+                className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-plas-gray-200 light:text-gray-700 hover:text-plas-green-500 transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                AI Search
               </Link>
             </li>
 

@@ -1,0 +1,50 @@
+{
+  "recommendations": [
+    // Python Development
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.black-formatter",
+    "ms-python.debugpy",
+
+    // Django
+    "batisteo.vscode-django",
+
+    // JavaScript/TypeScript
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+
+    // React/Next.js
+    "dsznajder.es7-react-js-snippets",
+
+    // Tailwind CSS
+    "bradlc.vscode-tailwindcss",
+
+    // Git
+    "eamodio.gitlens",
+
+    // Utilities
+    "christian-kohler.path-intellisense",
+    "christian-kohler.npm-intellisense",
+    "formulahendry.auto-rename-tag",
+    "zignd.html-css-class-completion",
+
+    // Theme (optional)
+    "pkief.material-icon-theme",
+
+    // REST Client (for API testing)
+    "humao.rest-client",
+
+    // Database
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-sqlite",
+
+    // Code Quality
+    "streetsidesoftware.code-spell-checker",
+
+    // Markdown
+    "yzhang.markdown-all-in-one",
+
+    // EditorConfig
+    "editorconfig.editorconfig"
+  ]
+}

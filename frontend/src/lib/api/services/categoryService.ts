@@ -6,6 +6,14 @@
 
 import { apiClient } from '../client'
 
+// Paginated response interface
+interface PaginatedResponse<T> {
+  count: number
+  next: string | null
+  previous: string | null
+  results: T[]
+}
+
 export interface MainCategory {
   id: number
   name: string
@@ -65,7 +73,9 @@ export class CategoryService {
    * Get all main categories (Tier 1)
    */
   async getMainCategories(): Promise<MainCategory[]> {
-    return apiClient.get<MainCategory[]>(`${this.mainCategoriesEndpoint}/`)
+    const response = await apiClient.get<PaginatedResponse<MainCategory> | MainCategory[]>(`${this.mainCategoriesEndpoint}/`)
+    // Handle both paginated and non-paginated responses
+    return Array.isArray(response) ? response : response.results || []
   }
 
   /**
@@ -86,7 +96,8 @@ export class CategoryService {
    * Get subcategories for a main category
    */
   async getSubCategoriesForMain(mainCategorySlug: string): Promise<SubCategory[]> {
-    return apiClient.get<SubCategory[]>(`${this.mainCategoriesEndpoint}/${mainCategorySlug}/subcategories/`)
+    const response = await apiClient.get<PaginatedResponse<SubCategory> | SubCategory[]>(`${this.mainCategoriesEndpoint}/${mainCategorySlug}/subcategories/`)
+    return Array.isArray(response) ? response : response.results || []
   }
 
   /**
@@ -96,7 +107,9 @@ export class CategoryService {
     const url = mainCategoryId
       ? `${this.subCategoriesEndpoint}/?main_category=${mainCategoryId}`
       : `${this.subCategoriesEndpoint}/`
-    return apiClient.get<SubCategory[]>(url)
+    const response = await apiClient.get<PaginatedResponse<SubCategory> | SubCategory[]>(url)
+    // Handle both paginated and non-paginated responses
+    return Array.isArray(response) ? response : response.results || []
   }
 
   /**
@@ -117,7 +130,8 @@ export class CategoryService {
    * Get categories for a subcategory
    */
   async getCategoriesForSub(subCategorySlug: string): Promise<Category[]> {
-    return apiClient.get<Category[]>(`${this.subCategoriesEndpoint}/${subCategorySlug}/categories/`)
+    const response = await apiClient.get<PaginatedResponse<Category> | Category[]>(`${this.subCategoriesEndpoint}/${subCategorySlug}/categories/`)
+    return Array.isArray(response) ? response : response.results || []
   }
 
   /**
@@ -137,7 +151,9 @@ export class CategoryService {
       url += `?${params.toString()}`
     }
 
-    return apiClient.get<Category[]>(url)
+    const response = await apiClient.get<PaginatedResponse<Category> | Category[]>(url)
+    // Handle both paginated and non-paginated responses
+    return Array.isArray(response) ? response : response.results || []
   }
 
   /**

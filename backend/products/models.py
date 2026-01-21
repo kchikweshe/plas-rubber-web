@@ -1,7 +1,77 @@
 from django.db import models
 from django.utils.text import slugify
 from django.core.validators import MinValueValidator
+from django.core.exceptions import ValidationError
 from decimal import Decimal
+import os
+import uuid
+
+
+class Brand(models.Model):
+    """
+    Brand model for product manufacturers/suppliers.
+    """
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
+    description = models.TextField(blank=True)
+    logo = models.ImageField(upload_to='brands/', blank=True, null=True)
+    website = models.URLField(blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Brand"
+        verbose_name_plural = "Brands"
+        ordering = ['name']
+        indexes = [
+            models.Index(fields=['name']),
+            models.Index(fields=['slug']),
+            models.Index(fields=['is_active']),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        """Auto-generate slug from name if not provided."""
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+
+class Material(models.Model):
+    """
+    Material model for product composition.
+    """
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
+    description = models.TextField(blank=True)
+    properties = models.JSONField(blank=True, null=True, help_text="Material properties as JSON")
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Material"
+        verbose_name_plural = "Materials"
+        ordering = ['name']
+        indexes = [
+            models.Index(fields=['name']),
+            models.Index(fields=['slug']),
+            models.Index(fields=['is_active']),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        """Auto-generate slug from name if not provided."""
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
 
 
 class MainCategory(models.Model):
@@ -145,6 +215,22 @@ class Product(models.Model):
         related_name='products'
     )
 
+    # Brand and Materials
+    brand = models.ForeignKey(
+        Brand,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='products',
+        help_text="Product brand/manufacturer"
+    )
+    materials = models.ManyToManyField(
+        Material,
+        related_name='products',
+        blank=True,  # Temporarily blank for migration
+        help_text="Materials used in the product (at least one required)"
+    )
+
     # Pricing
     price = models.DecimalField(
         max_digits=10,
@@ -179,8 +265,6 @@ class Product(models.Model):
     variant_type = models.CharField(max_length=50, blank=True, null=True)
 
     # Metadata
-    brand = models.CharField(max_length=100, blank=True, null=True)
-    material = models.CharField(max_length=100, blank=True, null=True)
     weight = models.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -236,6 +320,14 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
+    def clean(self):
+        """Validate that at least one material is associated."""
+        super().clean()
+        if self.pk and not self.materials.exists():
+            raise ValidationError({
+                'materials': 'A product must have at least one material.'
+            })
+
     def save(self, *args, **kwargs):
         """Auto-generate slug from name if not provided."""
         if not self.slug:
@@ -259,6 +351,13 @@ class Product(models.Model):
         return 0
 
 
+def product_image_upload_path(instance, filename):
+    """Generate upload path for product images."""
+    ext = filename.split('.')[-1]
+    filename = f"{uuid.uuid4()}.{ext}"
+    return os.path.join('products', 'images', str(instance.product.id), filename)
+
+
 class ProductImage(models.Model):
     """
     Product images with multiple images per product.
@@ -269,8 +368,8 @@ class ProductImage(models.Model):
         on_delete=models.CASCADE,
         related_name='images'
     )
-    url = models.URLField()
-    alt_text = models.CharField(max_length=255)
+    image = models.ImageField(upload_to=product_image_upload_path, null=True, blank=True)
+    alt_text = models.CharField(max_length=255, blank=True)
     is_primary = models.BooleanField(default=False)
     display_order = models.IntegerField(default=0)
 
@@ -293,9 +392,10 @@ class ProductImage(models.Model):
                 is_primary=True
             ).exclude(pk=self.pk).update(is_primary=False)
 
-            # Update product's primary_image field
-            self.product.primary_image = self.url
-            self.product.save(update_fields=['primary_image'])
+            # Update product's primary_image field with the image URL
+            if self.image:
+                self.product.primary_image = self.image.url
+                self.product.save(update_fields=['primary_image'])
 
         super().save(*args, **kwargs)
 
