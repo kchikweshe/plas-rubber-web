@@ -96,9 +96,9 @@ export default function HomeLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body className={inter.className}>
         <ClientLayout footer={footer}>
-          <PageContainer>
+          
             {children}
-          </PageContainer>
+     
         </ClientLayout>
       </body>
     </html>

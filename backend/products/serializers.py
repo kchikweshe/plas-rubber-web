@@ -130,13 +130,14 @@ class ProductListSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     brand = BrandSerializer(read_only=True)
     materials = serializers.SerializerMethodField(read_only=True)
+    images = ProductImageSerializer(many=True, read_only=True)
     discount_percentage = serializers.ReadOnlyField()
 
     class Meta:
         model = Product
         fields = [
             'id', 'sku', 'name', 'slug', 'price', 'original_price',
-            'currency', 'primary_image', 'category', 'brand', 'materials',
+            'currency', 'primary_image', 'images', 'category', 'brand', 'materials',
             'stock_status', 'is_new', 'is_on_sale', 'is_featured',
             'is_bestseller', 'discount_percentage'
         ]

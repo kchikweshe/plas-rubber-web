@@ -20,7 +20,7 @@ export default function ClientLayout({ children, footer }: ClientLayoutProps) {
         <NotificationProvider>
           <CartProvider>
             <Header />
-            <main className="dark:bg-plas-darker light:bg-gray-50 min-h-screen">
+            <main className="dark:bg-plas-darker light:bg-gray-50 min-h-screen p-3.5">
               {children}
             </main>
             {footer}

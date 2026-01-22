@@ -26,12 +26,12 @@ export default function ProductDetailPage() {
   const { product, loading, error } = useProduct(id ? parseInt(id) : null)
 
   return (
-    <PageContainer>
+    // <PageContainer>
       <ProductDetailView
         product={product || undefined}
         loading={loading}
         error={error?.message}
       />
-    </PageContainer>
+    // </PageContainer>
   )
 }
