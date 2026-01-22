@@ -1,10 +1,10 @@
 'use client'
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { Product, ProductVariant, getStockStatusLabel, getDiscountPercentage } from '@/types/product'
+import { Product, ProductVariant } from '@/types/product'
 import { useCart } from '@/contexts/CartContext'
 import { useNotification } from '@/contexts/NotificationContext'
+import Loading from './Loading'
 import ProductBreadcrumb from './product-detail/ProductBreadcrumb'
 import ProductImageGallery from './product-detail/ProductImageGallery'
 import ProductTitle from './product-detail/ProductTitle'
@@ -25,10 +25,8 @@ type Props = {
 }
 
 export default function ProductDetailView({ product, loading, error }: Props) {
-  const router = useRouter()
   const { addToCart, isInCart } = useCart()
   const { success } = useNotification()
-  const [selectedImage, setSelectedImage] = useState(product?.primaryImage || '')
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
     product?.hasVariants && product?.variants ? product.variants[0] : null
   )
@@ -65,16 +63,7 @@ export default function ProductDetailView({ product, loading, error }: Props) {
 
   // Loading state
   if (loading) {
-    return (
-      <div className="bg-gray-50 dark:bg-plas-darker light:bg-gray-50 min-h-screen">
-        <div className="max-w-[1920px] mx-auto px-6 lg:px-12 py-8">
-          <div className="text-center py-20">
-            <div className="inline-block animate-spin rounded-full h-16 w-16 border-4 border-gray-300 dark:border-plas-gray-700 light:border-gray-300 border-t-plas-green-500"></div>
-            <p className="mt-6 text-gray-600 dark:text-plas-gray-300 light:text-gray-600 text-lg">Loading product...</p>
-          </div>
-        </div>
-      </div>
-    )
+    return <Loading message="Loading product..." />
   }
 
   // Error state
@@ -104,11 +93,6 @@ export default function ProductDetailView({ product, loading, error }: Props) {
   const currentPrice = Number(selectedVariant ? selectedVariant.price : product.price)
   const currentSKU = selectedVariant ? selectedVariant.sku : product.sku
   const currentStock = Number(selectedVariant ? selectedVariant.stockQuantity : product.stockQuantity)
-  const discount = product.originalPrice ? getDiscountPercentage(product.originalPrice, currentPrice) : 0
-
-  // Exchange rate (mock)
-  const USD_TO_ZWG = 25.5
-  const priceZWG = (currentPrice * USD_TO_ZWG).toFixed(2)
 
   // Prepare specifications for the component
   const specifications = product.specifications

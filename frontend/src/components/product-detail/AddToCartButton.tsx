@@ -1,23 +1,27 @@
 'use client'
 
+import { Product, ProductVariant } from '@/types/product'
+
 type Props = {
+  product: Product
+  quantity: number
+  selectedVariant: ProductVariant | null
   currentStock: number
-  stockStatus: string
-  addedToCart: boolean
   inCart: boolean
-  onClick: () => void
+  addedToCart: boolean
+  onAddToCart: () => void
 }
 
 export default function AddToCartButton({
+  product,
   currentStock,
-  stockStatus,
   addedToCart,
   inCart,
-  onClick,
+  onAddToCart,
 }: Props) {
   return (
     <button
-      onClick={onClick}
+      onClick={onAddToCart}
       disabled={currentStock === 0}
       className="w-full px-8 py-5 bg-plas-green-500 text-white rounded-brand font-bold text-lg hover:bg-plas-green-600 transition-all shadow-green uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
     >
@@ -32,7 +36,7 @@ export default function AddToCartButton({
         <>
           {currentStock === 0 ? (
             'Out of Stock'
-          ) : stockStatus === 'pre_order' ? (
+          ) : product.stockStatus === 'pre_order' ? (
             'Pre-Order Now'
           ) : inCart ? (
             <>
